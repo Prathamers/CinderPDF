@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only
+     Copyright (c) 2026 Prathamers / CinderPDF Contributors
+     This file is part of CinderPDF (Open Core): https://github.com/Prathamers/CinderPDF -->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="rusty-token" content="__RUSTY_TOKEN__">
+  <meta name="color-scheme" content="dark light">
+  <title>codename:rusty pdf</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell" data-has-doc="false" data-reading-filter="none">
+    <!-- Top Precision Header (42px) -->
+    <header id="topbar" class="topbar" role="banner">
+      <div class="topbar-left">
+        <button id="btn-toggle-left" class="icon-btn" type="button" title="Toggle left dock (Ctrl/Cmd+B)" aria-label="Toggle left dock" aria-expanded="true" aria-controls="left-dock">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><line x1="6" y1="2.5" x2="6" y2="13.5"/></svg>
+        </button>
+
+        <div class="brand" aria-label="codename:rusty pdf">
+          <span class="brand-main">RUSTY<span class="brand-dot" aria-hidden="true"></span>PDF</span>
+          <span class="brand-tag">codename</span>
+        </div>
+
+        <span class="topbar-sep" aria-hidden="true"></span>
+
+        <button id="btn-open-file" class="btn btn-ghost btn-sm" type="button" title="Open PDF file (Ctrl/Cmd+O)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 12.5V4.5a1 1 0 0 1 1-1h3l1.2 1.5h4.8a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+          <span>Open</span>
+        </button>
+        <input id="file-input-open" type="file" accept=".pdf,application/pdf" hidden>
+
+        <button id="btn-new-menu" class="icon-btn" type="button" title="New blank or template PDF" aria-label="New blank or template PDF">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/><line x1="8" y1="7.5" x2="8" y2="11.5"/><line x1="6" y1="9.5" x2="10" y2="9.5"/></svg>
+        </button>
+      </div>
+
+      <div class="topbar-center">
+        <button id="doc-pill" class="doc-pill" type="button" hidden title="Document summary — click to view forensic audit">
+          <span id="doc-health-dot" class="health-dot" data-level="low" aria-hidden="true"></span>
+          <span id="doc-pill-name" class="doc-pill-name">document.pdf</span>
+          <span id="doc-dirty-dot" class="dirty-dot" hidden title="Unsaved changes" aria-label="Unsaved changes"></span>
+          <span class="doc-pill-sep" aria-hidden="true">·</span>
+          <span id="doc-pill-pages" class="mono tabular">0p</span>
+          <span class="doc-pill-sep" aria-hidden="true">·</span>
+          <span id="doc-pill-size" class="mono tabular">0 B</span>
+          <span class="doc-pill-sep" aria-hidden="true">·</span>
+          <span id="doc-pill-ver" class="mono tabular">PDF —</span>
+        </button>
+        <div id="doc-pill-idle" class="doc-pill-idle">NO DOCUMENT LOADED</div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="history-cluster" role="group" aria-label="Snapshot history">
+          <button id="btn-undo" class="icon-btn" type="button" disabled title="Undo (Ctrl/Cmd+Z)" aria-label="Undo">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5 2.5 7.5l3 3"/><path d="M2.5 7.5h7a3.5 3.5 0 0 1 0 7H8"/></svg>
+          </button>
+          <button id="btn-history" class="history-chip mono tabular" type="button" disabled title="Time-travel snapshots" aria-haspopup="true" aria-expanded="false" aria-controls="history-popover">0/0</button>
+          <button id="btn-redo" class="icon-btn" type="button" disabled title="Redo (Ctrl/Cmd+Shift+Z)" aria-label="Redo">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 4.5 13.5 7.5l-3 3"/><path d="M13.5 7.5h-7a3.5 3.5 0 0 0 0 7H8"/></svg>
+          </button>
+
+          <div id="history-popover" class="popover-panel history-popover" hidden role="region" aria-label="Snapshot timeline">
+            <div class="popover-head">
+              <span class="section-title">Snapshots</span>
+              <button id="btn-checkpoint" class="btn btn-ghost btn-xs" type="button">Pin Current</button>
+            </div>
+            <div id="history-list" class="history-list"></div>
+          </div>
+        </div>
+
+        <span class="topbar-sep" aria-hidden="true"></span>
+
+        <button id="btn-theme" class="icon-btn" type="button" title="Toggle Obsidian / Paper theme" aria-label="Toggle theme">
+          <svg id="icon-theme-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 9.9A5.2 5.2 0 1 1 6.1 3.2a4.1 4.1 0 0 0 6.7 6.7z"/></svg>
+          <svg id="icon-theme-sun" viewBox="0 0 16 16" aria-hidden="true" hidden><circle cx="8" cy="8" r="2.8"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>
+        </button>
+
+        <button id="btn-settings" class="icon-btn" type="button" title="Settings &amp; workspace presets" aria-label="Open Settings">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><line x1="2.5" y1="4.5" x2="13.5" y2="4.5"/><line x1="2.5" y1="8" x2="13.5" y2="8"/><line x1="2.5" y1="11.5" x2="13.5" y2="11.5"/><circle cx="5.5" cy="4.5" r="1.4" fill="var(--panel)"/><circle cx="10.5" cy="8" r="1.4" fill="var(--panel)"/><circle cx="6.5" cy="11.5" r="1.4" fill="var(--panel)"/></svg>
+        </button>
+
+        <button id="btn-palette" class="btn btn-ghost btn-sm cmd-btn" type="button" title="Command Palette (Ctrl/Cmd+K)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4"/><line x1="10" y1="10" x2="13.5" y2="13.5"/></svg>
+          <kbd class="kbd">⌘K</kbd>
+        </button>
+
+        <button id="btn-ocr" class="btn btn-ghost btn-sm" type="button" disabled title="OCR scanned PDF (make searchable)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5V3h2.5M11 3h2.5v2.5M13.5 10.5V13H11M5 13H2.5v-2.5"/><path d="M5.5 10.5 8 5l2.5 5.5M6.4 8.8h3.2"/></svg>
+          <span>OCR</span>
+        </button>
+
+        <button id="btn-compress" class="btn btn-ghost btn-sm" type="button" disabled title="Turbo Compress PDF (multi-core)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.8 3.6 9h4l-.6 5.2L12.4 7h-4z"/></svg>
+          <span>Compress</span>
+        </button>
+
+        <button id="btn-save" class="btn btn-ghost btn-sm" type="button" disabled title="Save to disk (Ctrl/Cmd+S)">
+          <span>Save</span>
+        </button>
+        <button id="btn-download" class="btn btn-sm btn-export" type="button" disabled title="Download PDF">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5"/><path d="M5 7.5 8 10.5l3-3"/><path d="M3 13h10"/></svg>
+          <span>Export</span>
+        </button>
+
+        <button id="btn-toggle-right" class="icon-btn" type="button" title="Toggle right inspector" aria-label="Toggle right inspector" aria-expanded="true" aria-controls="right-dock">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><line x1="10" y1="2.5" x2="10" y2="13.5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Drafting Shell -->
+    <div id="workspace" class="workspace">
+      <!-- Left Dock (236px) -->
+      <aside id="left-dock" class="dock dock-left" aria-label="Document navigation">
+        <div class="tab-strip tab-strip-flex" role="tablist" aria-label="Left panel views">
+          <button class="tab-btn active" type="button" role="tab" data-left-tab="pages" aria-selected="true" aria-controls="left-pages">Pages</button>
+          <button class="tab-btn" type="button" role="tab" data-left-tab="outline" aria-selected="false" aria-controls="left-outline">Outline</button>
+          <button class="tab-btn" type="button" role="tab" data-left-tab="audit" aria-selected="false" aria-controls="left-audit">Audit</button>
+        </div>
+        <div class="dock-body">
+          <section id="left-pages" class="dock-panel" role="tabpanel" data-empty="No pages loaded"></section>
+          <section id="left-outline" class="dock-panel" role="tabpanel" hidden data-empty="No outline loaded"></section>
+          <section id="left-audit" class="dock-panel" role="tabpanel" hidden data-empty="No audit data"></section>
+        </div>
+      </aside>
+
+      <!-- Center Drafting Stage -->
+      <main id="stage-wrap" class="stage-wrap" tabindex="-1">
+        <!-- Welcome / Empty State -->
+        <section id="welcome-stage" class="welcome-stage" aria-label="Start a document">
+          <div class="welcome-inner">
+            <div class="welcome-eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              <span>LOCAL-FIRST PDF WORKBENCH</span>
+              <span class="eyebrow-sep">/</span>
+              <span>127.0.0.1</span>
+              <span class="eyebrow-sep">/</span>
+              <span>RUST STD</span>
+            </div>
+
+            <h1 class="welcome-title">
+              <span class="welcome-codename">codename:</span><span class="welcome-name">rusty pdf</span>
+            </h1>
+            <p class="welcome-sub">
+              Precision inspection, true burn-in redaction, imposition, byte-level X-Ray, and visual diffing on a quiet drafting desk.
+            </p>
+
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Drop a PDF file or click to browse">
+              <span class="crop-mark tl" aria-hidden="true"></span>
+              <span class="crop-mark tr" aria-hidden="true"></span>
+              <span class="crop-mark bl" aria-hidden="true"></span>
+              <span class="crop-mark br" aria-hidden="true"></span>
+
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="M12 16v-5"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>
+              </div>
+              <div class="dropzone-label">Drop a PDF anywhere or click to browse</div>
+              <div class="dropzone-hint mono">zero uploads · zero telemetry · ephemeral session token</div>
+            </div>
+
+            <div class="welcome-actions">
+              <button id="btn-load-demo" class="btn btn-primary" type="button">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="5,3 13,8 5,13"/></svg>
+                <span>Load 6-Page Showcase Demo</span>
+              </button>
+              <button id="btn-new-blank" class="btn" type="button">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/><line x1="8" y1="7.5" x2="8" y2="11.5"/><line x1="6" y1="9.5" x2="10" y2="9.5"/></svg>
+                <span>New Blank / Grid PDF</span>
+              </button>
+              <button id="btn-open-path" class="btn btn-ghost" type="button">Open Path</button>
+            </div>
+
+            <div class="cheat-grid" aria-label="Quick shortcuts">
+              <div class="cheat-cell"><kbd class="kbd">⌘K</kbd><span>Commands</span></div>
+              <div class="cheat-cell"><kbd class="kbd">R</kbd><span>Redact box</span></div>
+              <div class="cheat-cell"><kbd class="kbd">T</kbd><span>Place text</span></div>
+              <div class="cheat-cell"><kbd class="kbd">H</kbd><span>Highlight</span></div>
+              <div class="cheat-cell"><kbd class="kbd">J / K</kbd><span>Next / Prev</span></div>
+              <div class="cheat-cell"><kbd class="kbd">0 / F</kbd><span>Fit zoom</span></div>
+              <div class="cheat-cell"><kbd class="kbd">⌘Z</kbd><span>Time-travel</span></div>
+              <div class="cheat-cell"><kbd class="kbd">?</kbd><span>All keys</span></div>
+            </div>
+
+            <div id="welcome-engines" class="welcome-engines mono">Detecting local PDF engines…</div>
+          </div>
+        </section>
+
+        <!-- Active PDF Viewport -->
+        <div id="stage-scroll" class="stage-scroll" hidden>
+          <div id="pages-container" class="pages-container mode-single"></div>
+        </div>
+
+        <!-- Contextual Pending Overlays / Redactions Bar -->
+        <div id="pending-bar" class="pending-bar" hidden role="region" aria-label="Pending page edits">
+          <span id="pending-summary" class="pending-summary mono tabular">0 pending</span>
+          <input id="pending-redact-label" class="input pending-label-input" type="text" placeholder="Exemption label (e.g. EXEMPT)" maxlength="32" hidden aria-label="Redaction exemption label">
+          <button id="btn-pending-clear" class="btn btn-ghost btn-xs" type="button">Clear</button>
+          <button id="btn-pending-apply" class="btn btn-primary btn-xs" type="button">Apply Pending</button>
+        </div>
+
+        <!-- Floating Bottom Precision HUD -->
+        <div id="stage-hud" class="hud-bar" hidden role="toolbar" aria-label="Canvas tools and view controls">
+          <div class="hud-group" role="group" aria-label="Tools">
+            <button class="hud-tool active" type="button" data-tool="select" title="Select / Move (V)" aria-label="Select tool" aria-pressed="true">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.2 12.2 8l-4 .9-1.7 4.2z"/></svg>
+              <span>Select</span>
+            </button>
+            <button class="hud-tool" type="button" data-tool="pan" title="Pan viewport (P)" aria-label="Pan tool" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12M8 2 6.2 3.8M8 2l1.8 1.8M8 14l-1.8-1.8M8 14l1.8-1.8M2 8l1.8-1.8M2 8l1.8 1.8M14 8l-1.8-1.8M14 8l-1.8 1.8"/></svg>
+              <span>Pan</span>
+            </button>
+            <button class="hud-tool hud-tool-danger" type="button" data-tool="redact" title="Redact / Burn-In (R)" aria-label="Redact tool" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="4" width="11.6" height="8" rx="1"/><line x1="3.2" y1="11.2" x2="12.8" y2="4.8"/></svg>
+              <span>Redact</span>
+            </button>
+            <button class="hud-tool" type="button" data-tool="text" title="Add text (T)" aria-label="Text tool" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4V3h10v1M8 3v10M6 13h4"/></svg>
+              <span>Text</span>
+            </button>
+            <button class="hud-tool" type="button" data-tool="note" title="Sticky note (N)" aria-label="Note tool" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v7.5L10.5 13H3z"/><path d="M10.5 13v-2.5H13"/></svg>
+              <span>Note</span>
+            </button>
+            <button class="hud-tool" type="button" data-tool="highlight" title="Highlight marker (H)" aria-label="Highlight tool" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 11.4 9.9 3.5l2.6 2.1-5.7 7.9-3.1.4z"/><line x1="2.5" y1="13.8" x2="13.5" y2="13.8"/></svg>
+              <span>Mark</span>
+            </button>
+            <button class="hud-tool" type="button" data-tool="callout" title="Callout box" aria-label="Callout tool" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11v7.5h-6L4.5 13v-2.5h-2z"/></svg>
+              <span>Callout</span>
+            </button>
+            <button class="hud-tool" type="button" data-tool="rect" title="Rectangle frame" aria-label="Rectangle tool" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="9" rx="0.5"/></svg>
+              <span>Rect</span>
+            </button>
+            <button class="hud-tool" type="button" data-tool="check" title="Check stamp" aria-label="Check stamp tool" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg>
+              <span>Check</span>
+            </button>
+            <button class="hud-tool" type="button" data-tool="cross" title="Cross stamp" aria-label="Cross stamp tool" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+              <span>Cross</span>
+            </button>
+            <button class="hud-tool" type="button" data-tool="ink" title="Freehand signature (S)" aria-label="Signature tool" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.2 11.8c1.5-2.8 2.8-6.3 3.7-6.3s-.2 4.8 1.2 4.8c1.1 0 2.1-2.3 2.9-2.3.7 0 .5 1.8 1.4 1.8.8 0 1.4-.9 2.4-.9"/><line x1="2.2" y1="13.2" x2="13.8" y2="13.2"/></svg>
+              <span>Sign</span>
+            </button>
+            <button class="hud-tool" type="button" data-tool="crop" title="Drag to crop page (C)" aria-label="Crop tool" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v9h9M2 5h9v9"/></svg>
+              <span>Crop</span>
+            </button>
+          </div>
+
+          <span class="hud-sep" aria-hidden="true"></span>
+
+          <div class="hud-group" role="group" aria-label="Page navigation">
+            <button id="hud-prev" class="hud-icon" type="button" title="Previous page (K / [)" aria-label="Previous page">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+            </button>
+            <input id="hud-page-input" class="hud-page-input mono tabular" type="text" inputmode="numeric" value="1" aria-label="Current page">
+            <span id="hud-page-total" class="hud-meta mono tabular">/ 1</span>
+            <button id="hud-next" class="hud-icon" type="button" title="Next page (J / ])" aria-label="Next page">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+            </button>
+          </div>
+
+          <span class="hud-sep" aria-hidden="true"></span>
+
+          <div class="hud-group" role="group" aria-label="Zoom">
+            <button id="hud-zoom-out" class="hud-icon" type="button" title="Zoom out (-)" aria-label="Zoom out">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><line x1="3.5" y1="8" x2="12.5" y2="8"/></svg>
+            </button>
+            <button id="hud-zoom-val" class="hud-val mono tabular" type="button" title="Reset to 100% (0)">100%</button>
+            <button id="hud-zoom-in" class="hud-icon" type="button" title="Zoom in (+)" aria-label="Zoom in">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><line x1="8" y1="3.5" x2="8" y2="12.5"/><line x1="3.5" y1="8" x2="12.5" y2="8"/></svg>
+            </button>
+            <button id="hud-zoom-fit" class="hud-chip mono" type="button" title="Fit page (F)">Fit</button>
+          </div>
+
+          <span class="hud-sep" aria-hidden="true"></span>
+
+          <div class="hud-group hud-spread" role="group" aria-label="View layout">
+            <button class="hud-icon active" type="button" data-spread="single" title="Single page view" aria-label="Single page view" aria-pressed="true">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="2.5" width="8" height="11" rx="0.8"/></svg>
+            </button>
+            <button class="hud-icon" type="button" data-spread="dual" title="Dual spread view" aria-label="Dual spread view" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="5.5" height="10" rx="0.6"/><rect x="8.5" y="3" width="5.5" height="10" rx="0.6"/></svg>
+            </button>
+            <button class="hud-icon" type="button" data-spread="grid" title="Overview grid" aria-label="Overview grid" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="0.5"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="0.5"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="0.5"/><rect x="9" y="9" width="4.5" height="4.5" rx="0.5"/></svg>
+            </button>
+          </div>
+
+          <span class="hud-sep" aria-hidden="true"></span>
+
+          <button id="hud-filter" class="hud-chip mono" type="button" title="Cycle reading filter (Paper / Night / Sepia / E-Ink / Blueprint)" aria-label="Cycle reading filter">Paper</button>
+        </div>
+
+        <!-- Global Drag-and-Drop Overlay -->
+        <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+          <div class="drop-overlay-frame">
+            <div class="drop-overlay-title">Release to open PDF</div>
+            <div class="mono muted">Loaded locally into an undoable session</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Inspector (308px) -->
+      <aside id="right-dock" class="dock dock-right" aria-label="Inspector">
+        <div class="tab-strip tab-strip-flex" role="tablist" aria-label="Inspector tabs">
+          <button class="tab-btn active" type="button" role="tab" data-right-tab="edit" aria-selected="true" aria-controls="right-edit">Edit</button>
+          <button class="tab-btn" type="button" role="tab" data-right-tab="page" aria-selected="false" aria-controls="right-page">Page</button>
+          <button class="tab-btn" type="button" role="tab" data-right-tab="data" aria-selected="false" aria-controls="right-data">Data</button>
+          <button class="tab-btn" type="button" role="tab" data-right-tab="protect" aria-selected="false" aria-controls="right-protect">Protect</button>
+          <button class="tab-btn" type="button" role="tab" data-right-tab="xray" aria-selected="false" aria-controls="right-xray">X-Ray</button>
+          <button class="tab-btn" type="button" role="tab" data-right-tab="flow" aria-selected="false" aria-controls="right-flow">Flow</button>
+          <button class="tab-btn tab-icon-btn" type="button" role="tab" data-right-tab="settings" aria-selected="false" aria-controls="right-settings" title="Settings &amp; workspace presets" aria-label="Settings">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><line x1="2.5" y1="4.5" x2="13.5" y2="4.5"/><line x1="2.5" y1="8" x2="13.5" y2="8"/><line x1="2.5" y1="11.5" x2="13.5" y2="11.5"/><circle cx="5.5" cy="4.5" r="1.4" fill="var(--panel)"/><circle cx="10.5" cy="8" r="1.4" fill="var(--panel)"/><circle cx="6.5" cy="11.5" r="1.4" fill="var(--panel)"/></svg>
+          </button>
+        </div>
+        <div class="dock-body">
+          <section id="right-edit" class="dock-panel" role="tabpanel" data-empty="Edit tools ready"></section>
+          <section id="right-page" class="dock-panel" role="tabpanel" hidden data-empty="Page architect ready"></section>
+          <section id="right-data" class="dock-panel" role="tabpanel" hidden data-empty="Data extraction ready"></section>
+          <section id="right-protect" class="dock-panel" role="tabpanel" hidden data-empty="Security tools ready"></section>
+          <section id="right-xray" class="dock-panel" role="tabpanel" hidden data-empty="X-Ray inspector ready"></section>
+          <section id="right-flow" class="dock-panel" role="tabpanel" hidden data-empty="Pipeline builder ready"></section>
+          <section id="right-settings" class="dock-panel" role="tabpanel" hidden data-empty="Settings ready"></section>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Status Strip (24px) -->
+    <footer id="statusbar" class="statusbar mono tabular" role="contentinfo">
+      <div class="status-left">
+        <span id="status-engine-dot" class="status-dot" aria-hidden="true"></span>
+        <span id="status-engines" title="Detected local CLI backends">engines: —</span>
+        <span class="status-sep" aria-hidden="true">│</span>
+        <span id="status-tool">tool: select</span>
+        <span class="status-sep" aria-hidden="true">│</span>
+        <span id="status-coords">— pt</span>
+      </div>
+      <div class="status-right">
+        <span id="status-dims" hidden>— × — pt</span>
+        <span id="status-dims-sep" class="status-sep" hidden aria-hidden="true">│</span>
+        <span id="status-filter">paper</span>
+        <span class="status-sep" aria-hidden="true">│</span>
+        <span id="status-hash">sha: —</span>
+        <span class="status-sep" aria-hidden="true">│</span>
+        <span id="status-snap">snap 0/0</span>
+        <span class="status-sep" aria-hidden="true">│</span>
+        <button id="btn-shortcuts-hint" class="status-link mono" type="button">? keys · ⌘K commands</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Native Dialog Slots -->
+  <dialog id="modal-onboarding" class="dialog-box dialog-onboarding" aria-label="Getting started workspace preset">
+    <div class="dialog-head onboarding-head">
+      <div>
+        <div class="onboarding-eyebrow mono">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>GETTING STARTED · ONE-TIME SETUP</span>
+        </div>
+        <div class="onboarding-title">Choose your workspace preset</div>
+        <div class="dialog-sub mono">You can switch presets or customize individual panels anytime in Settings.</div>
+      </div>
+    </div>
+    <div class="dialog-body stack-md">
+      <div class="preset-grid" role="radiogroup" aria-label="Workspace presets">
+        <button type="button" class="preset-card selected" data-preset-choice="simple" role="radio" aria-checked="true">
+          <div class="preset-card-top">
+            <span class="preset-name">Simple</span>
+            <span class="preset-badge mono">RECOMMENDED</span>
+          </div>
+          <p class="preset-desc">Calm, focused editing without extra panels. Ideal for reading, signing, rotating, merging, and quick watermarks.</p>
+          <div class="preset-meta mono">
+            <span>Tabs: Pages · Edit · Page · Settings</span>
+            <span>Tools: Select · Pan · Text · Note · Mark · Sign</span>
+            <span>Status bar: Minimal</span>
+          </div>
+        </button>
+
+        <button type="button" class="preset-card" data-preset-choice="advanced" role="radio" aria-checked="false">
+          <div class="preset-card-top">
+            <span class="preset-name">Advanced</span>
+            <span class="preset-badge preset-badge-muted mono">FULL STUDIO</span>
+          </div>
+          <p class="preset-desc">Every tool unlocked: PII burn-in redaction, forensic scrub, table/form extraction, X-Ray, Diff, imposition, and flows.</p>
+          <div class="preset-meta mono">
+            <span>Tabs: All navigation &amp; inspector tabs</span>
+            <span>Tools: All 12 canvas tools + spread modes</span>
+            <span>Status bar: Engines · pt · SHA · Snap</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="onboarding-foot">
+        <div class="row gap-sm">
+          <span class="field-label mono" style="margin:0">Theme</span>
+          <div class="seg" role="group" aria-label="Studio theme">
+            <button class="seg-btn" type="button" data-ob-theme="dark">Obsidian</button>
+            <button class="seg-btn" type="button" data-ob-theme="light">Paper</button>
+          </div>
+        </div>
+        <div class="row gap-sm">
+          <button id="btn-onboarding-skip" class="btn btn-ghost btn-sm" type="button">Skip</button>
+          <button id="btn-onboarding-confirm" class="btn btn-primary btn-sm" type="button">Start with Simple →</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-ocr" class="dialog-box dialog-md" aria-label="OCR Studio"></dialog>
+
+  <dialog id="modal-compress" class="dialog-box dialog-md" aria-label="Turbo Compress PDF"></dialog>
+
+  <dialog id="modal-palette" class="dialog-box dialog-palette" aria-label="Command Palette"></dialog>
+
+  <dialog id="modal-diff" class="dialog-box dialog-xl" aria-label="PDF Diff Studio"></dialog>
+
+  <dialog id="modal-xray-obj" class="dialog-box dialog-lg" aria-label="PDF Object Inspector"></dialog>
+
+  <dialog id="modal-shortcuts" class="dialog-box dialog-md" aria-label="Keyboard shortcuts">
+    <div class="dialog-head">
+      <div>
+        <div class="dialog-title">Keyboard Shortcuts</div>
+        <div class="dialog-sub mono">Single-key shortcuts pause while typing in inputs</div>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal="modal-shortcuts" aria-label="Close shortcuts">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body shortcut-columns">
+      <div class="shortcut-group">
+        <div class="section-title">Navigation</div>
+        <div class="kv-row"><span class="kv-key">Next / Prev page</span><span class="kv-val"><kbd class="kbd">J</kbd> <kbd class="kbd">K</kbd> · <kbd class="kbd">]</kbd> <kbd class="kbd">[</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">First / Last page</span><span class="kv-val"><kbd class="kbd">G</kbd> / <kbd class="kbd">⇧G</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">Zoom in / out</span><span class="kv-val"><kbd class="kbd">+</kbd> <kbd class="kbd">-</kbd> · <kbd class="kbd">Ctrl+Wheel</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">Zoom 100% / Fit</span><span class="kv-val"><kbd class="kbd">0</kbd> / <kbd class="kbd">F</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">Toggle left dock</span><span class="kv-val"><kbd class="kbd">⌘B</kbd></span></div>
+      </div>
+      <div class="shortcut-group">
+        <div class="section-title">Canvas Tools</div>
+        <div class="kv-row"><span class="kv-key">Select / Move</span><span class="kv-val"><kbd class="kbd">V</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">Pan viewport</span><span class="kv-val"><kbd class="kbd">P</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">Redact (Burn-In)</span><span class="kv-val"><kbd class="kbd">R</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">Text / Note</span><span class="kv-val"><kbd class="kbd">T</kbd> / <kbd class="kbd">N</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">Highlight / Sign / Crop</span><span class="kv-val"><kbd class="kbd">H</kbd> / <kbd class="kbd">S</kbd> / <kbd class="kbd">C</kbd></span></div>
+      </div>
+      <div class="shortcut-group">
+        <div class="section-title">Document &amp; History</div>
+        <div class="kv-row"><span class="kv-key">Command Palette</span><span class="kv-val"><kbd class="kbd">⌘K</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">Undo / Redo</span><span class="kv-val"><kbd class="kbd">⌘Z</kbd> / <kbd class="kbd">⌘⇧Z</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">Save to disk</span><span class="kv-val"><kbd class="kbd">⌘S</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">Open PDF</span><span class="kv-val"><kbd class="kbd">⌘O</kbd></span></div>
+        <div class="kv-row"><span class="kv-key">Close / Reset tool</span><span class="kv-val"><kbd class="kbd">Esc</kbd></span></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-signature" class="dialog-box dialog-md" aria-label="Draw ink signature">
+    <div class="dialog-head">
+      <div>
+        <div class="dialog-title">Ink Signature Pad</div>
+        <div class="dialog-sub mono">Smooth Bezier strokes · placed as vector paths</div>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal="modal-signature" aria-label="Close signature pad">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body stack-md">
+      <div class="sig-pad-wrap">
+        <canvas id="sig-canvas" width="520" height="190" aria-label="Signature drawing area"></canvas>
+        <div class="sig-baseline" aria-hidden="true"></div>
+        <span class="sig-hint mono">Sign above the baseline</span>
+      </div>
+      <div class="row-between row-wrap">
+        <div class="row gap-sm">
+          <div class="swatch-row" role="group" aria-label="Ink color">
+            <button class="swatch active" type="button" data-sig-color="#161614" style="background:#161614" title="Obsidian Ink" aria-label="Obsidian Ink" aria-pressed="true"></button>
+            <button class="swatch" type="button" data-sig-color="#1B3D78" style="background:#1B3D78" title="Fountain Blue" aria-label="Fountain Blue" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-sig-color="#D94E28" style="background:#D94E28" title="Oxidized Rust" aria-label="Oxidized Rust" aria-pressed="false"></button>
+          </div>
+          <div class="seg" role="group" aria-label="Stroke width">
+            <button class="seg-btn" type="button" data-sig-width="1.5">Fine</button>
+            <button class="seg-btn active" type="button" data-sig-width="2.4">Med</button>
+            <button class="seg-btn" type="button" data-sig-width="3.6">Bold</button>
+          </div>
+        </div>
+        <div class="row gap-sm">
+          <button id="btn-sig-clear" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-close-modal="modal-signature">Cancel</button>
+          <button id="btn-sig-place" class="btn btn-primary btn-sm" type="button" disabled>Place Signature</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-new-doc" class="dialog-box dialog-sm" aria-label="Create new template PDF">
+    <div class="dialog-head">
+      <div>
+        <div class="dialog-title">New Template PDF</div>
+        <div class="dialog-sub mono">Generated locally in pure Rust</div>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal="modal-new-doc" aria-label="Close new document dialog">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <form id="form-new-doc" class="dialog-body stack-md" method="dialog">
+      <div class="field">
+        <label class="field-label" for="new-doc-template">Paper Template</label>
+        <div class="template-grid" id="new-doc-templates" role="radiogroup" aria-label="Paper template">
+          <button type="button" class="tpl-card active" data-template="blank"><span class="tpl-preview tpl-blank"></span><span class="mono">Blank</span></button>
+          <button type="button" class="tpl-card" data-template="lined"><span class="tpl-preview tpl-lined"></span><span class="mono">Lined</span></button>
+          <button type="button" class="tpl-card" data-template="grid"><span class="tpl-preview tpl-grid"></span><span class="mono">Grid</span></button>
+          <button type="button" class="tpl-card" data-template="dot"><span class="tpl-preview tpl-dot"></span><span class="mono">Dot</span></button>
+          <button type="button" class="tpl-card" data-template="cornell"><span class="tpl-preview tpl-cornell"></span><span class="mono">Cornell</span></button>
+        </div>
+        <input id="new-doc-template" type="hidden" value="blank">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label" for="new-doc-pages">Pages</label>
+          <input id="new-doc-pages" class="input mono tabular" type="number" min="1" max="50" value="4">
+        </div>
+        <div class="field">
+          <label class="field-label" for="new-doc-size">Page Size</label>
+          <select id="new-doc-size" class="select">
+            <option value="letter">US Letter (612 × 792 pt)</option>
+            <option value="a4">ISO A4 (595 × 842 pt)</option>
+            <option value="legal">US Legal (612 × 1008 pt)</option>
+            <option value="a3">ISO A3 (842 × 1191 pt)</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn btn-ghost btn-sm" type="button" data-close-modal="modal-new-doc">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Create Document</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-open-path" class="dialog-box dialog-sm" aria-label="Open local PDF path">
+    <div class="dialog-head">
+      <div>
+        <div class="dialog-title">Open Local Path</div>
+        <div class="dialog-sub mono">Load a PDF directly from disk</div>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal="modal-open-path" aria-label="Close open path dialog">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <form id="form-open-path" class="dialog-body stack-md">
+      <div class="field">
+        <label class="field-label" for="input-open-path">Absolute file path</label>
+        <input id="input-open-path" class="input mono" type="text" placeholder="/home/user/document.pdf" required>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn btn-ghost btn-sm" type="button" data-close-modal="modal-open-path">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Open File</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-save-path" class="dialog-box dialog-sm" aria-label="Save PDF to disk">
+    <div class="dialog-head">
+      <div>
+        <div class="dialog-title">Save PDF to Disk</div>
+        <div class="dialog-sub mono">Writes current snapshot atomically</div>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal="modal-save-path" aria-label="Close save dialog">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <form id="form-save-path" class="dialog-body stack-md">
+      <div class="field">
+        <label class="field-label" for="input-save-path">Destination path</label>
+        <input id="input-save-path" class="input mono" type="text" placeholder="/tmp/output.pdf" required>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn btn-ghost btn-sm" type="button" data-close-modal="modal-save-path">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Save File</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-stack" class="toast-stack" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Scripts (strict load order) -->
+  <script src="core.js"></script>
+  <script src="canvas.js"></script>
+  <script src="panels.js"></script>
+  <script src="palette.js"></script>
+  <script src="xray.js"></script>
+  <script src="diff.js"></script>
+</body>
+</html>
