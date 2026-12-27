@@ -1,4 +1,4 @@
-# CinderPDF (Open Core)
+# CinderPDF 
 
 Fast, local-first PDF editor built in pure Rust (`AGPL-3.0-only`).
 
