@@ -1581,7 +1581,7 @@
       el('div', { class: 'rp-stack' },
         el('div', { class: 'rp-grid-2' }, fieldRow('Template', tplSel), fieldRow('Size', szSel)),
         el('div', { class: 'rp-grid-2' },
-          fieldRow('Count', el('input', { class: 'input rp-mono', type: 'number', min: 1, max: 50, value: local.insertCount, oninput: (e) => { local.insertCount = Math.max(1, Number(e.target.value) || 1); } })),
+          fieldRow('Count', el('input', { class: 'input rp-mono', type: 'number', min: 1, max: 100, value: local.insertCount, oninput: (e) => { local.insertCount = Math.min(100, Math.max(1, Number(e.target.value) || 1)); } })),
           fieldRow('Position', posSel)
         ),
         el('button', {

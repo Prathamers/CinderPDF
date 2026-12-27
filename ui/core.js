@@ -1200,7 +1200,7 @@
     document.getElementById('form-new-doc')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const template = (document.getElementById('new-doc-template')?.value) || 'blank';
-      const pages = Math.min(50, Math.max(1, parseInt(document.getElementById('new-doc-pages')?.value, 10) || 4));
+      const pages = Math.min(100, Math.max(1, parseInt(document.getElementById('new-doc-pages')?.value, 10) || 4));
       const sizeKey = (document.getElementById('new-doc-size')?.value) || 'letter';
       const dims = sizeDims[sizeKey] || sizeDims.letter;
       closeModal('modal-new-doc');
